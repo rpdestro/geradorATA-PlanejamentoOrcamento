@@ -98,3 +98,34 @@ describe('DbService — exceções e casos de borda', () => {
     await expect(semIdb.abrir()).rejects.toThrow('IndexedDB não está disponível');
   });
 });
+
+describe('DbService — transcrições (v2)', () => {
+  it('salva, obtém e exclui a transcrição de uma ata', async () => {
+    // Arrange
+    const registro = { ataId: 'ata-1', perfil: 'rapido', processadoS: 30, concluida: false, trechos: [{ id: 'x', inicio: 0, fim: 3, texto: 'Bom dia.' }] };
+    // Act
+    await db.salvarTranscricao(registro);
+    const lida = await db.obterTranscricao('ata-1');
+    await db.excluirTranscricao('ata-1');
+    // Assert
+    expect(lida.trechos[0].texto).toBe('Bom dia.');
+    expect(typeof lida.atualizadaEm).toBe('string');
+    expect(await db.obterTranscricao('ata-1')).toBeNull();
+  });
+
+  it('apaga a transcrição junto com o rascunho da ata', async () => {
+    // Arrange
+    const ata = ataExemplo();
+    await db.salvarAta(ata);
+    await db.salvarTranscricao({ ataId: ata.id, trechos: [] });
+    // Act
+    await db.excluirAta(ata.id);
+    // Assert
+    expect(await db.obterTranscricao(ata.id)).toBeNull();
+  });
+
+  it('recusa transcrição sem ata associada', async () => {
+    await expect(db.salvarTranscricao({ trechos: [] })).rejects.toThrow('sem ata');
+    await expect(db.salvarTranscricao(null)).rejects.toThrow(TypeError);
+  });
+});

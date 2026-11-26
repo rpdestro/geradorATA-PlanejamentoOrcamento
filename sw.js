@@ -2,7 +2,7 @@
  * sw.js — Service Worker: guarda os arquivos do sistema para uso offline.
  * Ao publicar uma nova versão, incremente VERSAO para forçar a atualização.
  */
-const VERSAO = 'atas-fazenda-v1';
+const VERSAO = 'atas-fazenda-v2';
 
 const ARQUIVOS = [
   './',
@@ -32,6 +32,12 @@ const ARQUIVOS = [
   'js/ui/abas/PresencaAba.js',
   'js/ui/abas/PautaAba.js',
   'js/ui/abas/EncaminhamentosAba.js',
+  'js/ui/abas/TranscricaoAba.js',
+  'js/services/transcricao/AudioSegmenter.js',
+  'js/services/transcricao/TranscricaoTexto.js',
+  'js/services/transcricao/TranscricaoService.js',
+  'js/services/transcricao/PerfisWhisper.js',
+  'js/workers/whisper.worker.js',
   'js/utils/Formatters.js',
   'js/utils/RichText.js',
   'js/utils/Ids.js',

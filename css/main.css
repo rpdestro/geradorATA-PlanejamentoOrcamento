@@ -271,3 +271,21 @@ fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { 
   .cartao legend { max-width: calc(100% - 130px); }
   .ditado-parcial { display: none; }
 }
+
+/* ------------------------------------------------ aba Transcrição */
+.aviso-local { margin: 0; padding: 10px 12px; border-radius: var(--raio); background: var(--cor-primaria-clara); font-size: 13px; line-height: 1.45; }
+.campo input[type="file"] { width: 100%; padding: 6px 0; }
+.tr-progresso { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--cor-suave); }
+.tr-progresso progress { width: 100%; height: 12px; accent-color: var(--cor-primaria); }
+.barra-trechos { padding-bottom: 8px; border-bottom: 1px solid var(--cor-borda); }
+.lista-trechos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trecho { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; }
+.trecho-marca { display: flex; align-items: center; gap: 6px; padding-top: 8px; cursor: pointer; }
+.trecho-tempo { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--cor-suave); min-width: 52px; }
+.trecho textarea { field-sizing: content; width: 100%; min-height: 38px; max-height: 12em; padding: 6px 8px; border: 1px solid var(--cor-borda); border-radius: 6px; resize: vertical; line-height: 1.4; }
+.trecho-usado textarea { background: #f3f7f3; color: var(--cor-suave); }
+.trecho-selo { margin-top: 9px; font-size: 11px; font-weight: 600; color: var(--cor-sucesso); background: #d8f5df; border-radius: 999px; padding: 1px 8px; }
+@container (max-width: 400px) {
+  .trecho { grid-template-columns: auto 1fr; }
+  .trecho-selo { grid-column: 2; margin-top: 0; justify-self: start; }
+}

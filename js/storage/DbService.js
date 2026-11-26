@@ -7,13 +7,15 @@
  * Stores:
  *  - "atas"    (keyPath: id, índice: atualizadaEm)
  *  - "pessoas" (keyPath: id) — cadastro reutilizável de participantes
+ *  - "transcricoes" (keyPath: ataId) — transcrição automática de gravações (v2)
  */
 import { normalizarImportacao, STATUS_ATA } from '../models/AtaModel.js';
 
 export const NOME_BANCO = 'ata-fazenda-botucatu';
-export const VERSAO_BANCO = 1;
+export const VERSAO_BANCO = 2;
 export const STORE_ATAS = 'atas';
 export const STORE_PESSOAS = 'pessoas';
+export const STORE_TRANSCRICOES = 'transcricoes';
 
 export class ErroAtaFinalizada extends Error {
   constructor() {
@@ -78,6 +80,10 @@ export class DbService {
         }
         if (!db.objectStoreNames.contains(STORE_PESSOAS)) {
           db.createObjectStore(STORE_PESSOAS, { keyPath: 'id' });
+        }
+        // v2: transcrições automáticas (material de trabalho, fora do backup e do hash da ata)
+        if (!db.objectStoreNames.contains(STORE_TRANSCRICOES)) {
+          db.createObjectStore(STORE_TRANSCRICOES, { keyPath: 'ataId' });
         }
       };
       req.onsuccess = () => {
@@ -157,6 +163,25 @@ export class DbService {
     const existente = await this.obterAta(id);
     if (existente?.status === STATUS_ATA.FINALIZADA) throw new ErroAtaFinalizada();
     await this._executar(STORE_ATAS, 'readwrite', (s) => s.delete(id));
+    await this.excluirTranscricao(id);
+  }
+
+  // ------------------------------------------------------------ transcrições
+
+  async salvarTranscricao(transcricao) {
+    if (!transcricao?.ataId) throw new TypeError('Transcrição sem ata associada.');
+    const registro = structuredClone({ ...transcricao, atualizadaEm: new Date().toISOString() });
+    await this._executar(STORE_TRANSCRICOES, 'readwrite', (s) => s.put(registro));
+    return registro;
+  }
+
+  async obterTranscricao(ataId) {
+    const r = await this._executar(STORE_TRANSCRICOES, 'readonly', (s) => s.get(ataId));
+    return r ?? null;
+  }
+
+  async excluirTranscricao(ataId) {
+    await this._executar(STORE_TRANSCRICOES, 'readwrite', (s) => s.delete(ataId));
   }
 
   // ------------------------------------------------------------ backup portátil
