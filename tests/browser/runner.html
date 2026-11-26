@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testes no navegador</title>
+  <script type="importmap">
+    { "imports": { "vitest": "./vitest-shim.js", "fake-indexeddb": "./fake-indexeddb-shim.js" } }
+  </script>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; background: #fff; color: #1d2430; }
+    h1 { font-size: 18px; }
+    #resumo { font-weight: 700; padding: 8px 12px; border-radius: 6px; background: #eef; }
+    #resumo.ok { background: #d8f5df; } #resumo.falha { background: #fde2e1; }
+    li { margin: 2px 0; } .ok { color: #1a7f37; } .falha { color: #b42318; }
+    pre { white-space: pre-wrap; background: #fafafa; border: 1px solid #eee; padding: 6px; margin: 4px 0 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Suítes de teste (executor no navegador)</h1>
+  <p>Executa os mesmos arquivos <code>tests/*.test.js</code> usados pelo Vitest. Em Node: <code>npm test</code>.</p>
+  <div id="resumo">Executando…</div>
+  <ul id="lista"></ul>
+  <script type="module">
+    import { executar } from './vitest-shim.js';
+
+    const arquivos = [
+      'Formatters', 'RichText', 'AtaModel', 'TemplateEngine', 'CryptoService', 'DbService', 'DocxBuilder', 'HtmlRenderer',
+    ];
+    const lista = document.getElementById('lista');
+    const resumo = document.getElementById('resumo');
+    let total = 0; let falhas = 0;
+
+    for (const nome of arquivos) {
+      try {
+        await import(`../${nome}.test.js`);
+      } catch (e) {
+        falhas++; total++;
+        const li = document.createElement('li');
+        li.className = 'falha';
+        li.textContent = `✗ ${nome}.test.js não carregou: ${e.message}`;
+        lista.appendChild(li);
+        continue;
+      }
+      await executar((r) => {
+        total++;
+        if (!r.ok) falhas++;
+        const li = document.createElement('li');
+        li.className = r.ok ? 'ok' : 'falha';
+        li.textContent = `${r.ok ? '✓' : '✗'} [${nome}] ${r.nome}`;
+        if (!r.ok) {
+          const pre = document.createElement('pre');
+          pre.textContent = r.erro?.stack ?? String(r.erro);
+          li.appendChild(pre);
+        }
+        lista.appendChild(li);
+      });
+    }
+    resumo.textContent = `${total - falhas} de ${total} testes passaram${falhas ? ` — ${falhas} falha(s)` : ''}`;
+    resumo.className = falhas ? 'falha' : 'ok';
+    window.__resultadoTestes = { total, falhas };
+
+    // Limpa bancos de teste criados no IndexedDB real
+    if (indexedDB.databases) {
+      for (const db of await indexedDB.databases()) {
+        if (db.name?.startsWith('teste-atas-')) indexedDB.deleteDatabase(db.name);
+      }
+    }
+  </script>
+</body>
+</html>

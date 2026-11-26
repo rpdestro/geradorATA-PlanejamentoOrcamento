@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Elaboração de atas oficiais de audiências públicas e reuniões da Secretaria Municipal da Fazenda de Botucatu.">
+  <meta name="theme-color" content="#1f4e79">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <title>Atas da Fazenda — Botucatu</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/brasao-botucatu.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brasao-botucatu.png">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/documento.css">
+  <link rel="stylesheet" href="css/print-oficial.css" media="print">
+</head>
+<body data-modo="editar">
+  <a class="pular-link" href="#painel-formulario">Pular para o formulário</a>
+
+  <header class="barra-topo">
+    <div class="marca">
+      <img src="assets/brasao-botucatu.png" alt="" width="32" height="35">
+      <div>
+        <strong>Atas da Fazenda</strong>
+        <span>Prefeitura Municipal de Botucatu</span>
+      </div>
+    </div>
+
+    <div class="status-ata">
+      <span id="selo-status" class="selo selo-rascunho">Rascunho</span>
+      <span id="titulo-ata" class="titulo-ata"></span>
+      <span id="info-salvamento" class="info-salvamento" aria-live="polite"></span>
+    </div>
+
+    <nav class="comandos" aria-label="Comandos da ata">
+      <button id="btn-finalizar" class="botao" type="button">Finalizar ata</button>
+      <button id="btn-nova-versao" class="botao" type="button" hidden>Nova versão</button>
+      <button id="btn-verificar" class="botao botao-secundario" type="button" hidden>Verificar autenticidade</button>
+      <button id="btn-menu" class="botao botao-secundario" type="button" aria-expanded="false" aria-controls="menu-secundario">Menu ▾</button>
+      <div id="menu-secundario" class="menu-secundario">
+        <button id="btn-nova" type="button">Nova ata</button>
+        <button id="btn-abrir" type="button">Minhas atas…</button>
+        <button id="btn-importar" type="button">Importar backup (.json)…</button>
+        <button id="btn-exportar-json" type="button">Exportar backup (.json)</button>
+        <hr>
+        <button id="btn-cadastro" type="button">Cadastro de participantes…</button>
+        <button id="btn-config" type="button">Configurações…</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="alternar-modo" role="group" aria-label="Modo de exibição">
+    <button type="button" data-modo="editar" aria-pressed="true">Editar</button>
+    <button type="button" data-modo="documento" aria-pressed="false">Documento</button>
+  </div>
+
+  <main class="split">
+    <section class="coluna-entrada" aria-label="Entrada estruturada">
+      <div class="abas" role="tablist" aria-label="Seções da ata">
+        <button type="button" role="tab" data-aba="cabecalho" aria-controls="painel-formulario">1. Cabeçalho &amp; Base Legal</button>
+        <button type="button" role="tab" data-aba="presenca" aria-controls="painel-formulario">2. Lista de Presença</button>
+        <button type="button" role="tab" data-aba="pauta" aria-controls="painel-formulario">3. Pauta &amp; Relatos</button>
+        <button type="button" role="tab" data-aba="encaminhamentos" aria-controls="painel-formulario">4. Encaminhamentos</button>
+      </div>
+      <div id="painel-formulario" class="painel-formulario" role="tabpanel" tabindex="-1"></div>
+    </section>
+
+    <section class="coluna-preview" aria-label="Pré-visualização do documento oficial">
+      <div class="barra-preview">
+        <fieldset class="alternador-versao">
+          <legend class="sr-only">Versão do documento</legend>
+          <label><input type="radio" name="versao" value="INTERNA" checked> Versão interna</label>
+          <label><input type="radio" name="versao" value="TRANSPARENCIA"> Versão transparência (LGPD)</label>
+        </fieldset>
+        <div class="botoes-exportar">
+          <button id="btn-pdf" class="botao" type="button">Gerar PDF oficial</button>
+          <button id="btn-docx" class="botao botao-secundario" type="button">.docx</button>
+          <button id="btn-html" class="botao botao-secundario" type="button">.html</button>
+        </div>
+        <span id="info-hash" class="info-hash"></span>
+      </div>
+      <div class="area-folha">
+        <div id="documento" class="folha-a4"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="barra-ditado" class="barra-ditado" hidden role="status" aria-live="polite">
+    <span class="indicador-gravacao" aria-hidden="true"></span>
+    <span>Ouvindo…</span>
+    <span id="ditado-parcial" class="ditado-parcial"></span>
+    <button id="btn-parar-ditado" class="botao" type="button">Parar</button>
+  </div>
+
+  <noscript>Este sistema precisa de JavaScript habilitado.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
